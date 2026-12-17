@@ -9,6 +9,7 @@ Sirve para mostrarle a cada sponsor dónde va a estar su puesto y para vender lo
 ## Qué incluye
 
 - Estadio en 3D a escala real (en metros): tribuna norte, cancha hundida de 40 × 20 m, baños, baranda, pasillo interior, fila de puestos, techo cubierto y playa exterior.
+- Nave cerrada como la real (según fotos y ficha técnica de la UTN FRGP): techo de chapa en arco con cabriadas reticuladas blancas, muros claros con banda de ventanas altas, tribuna de hormigón con escaleras de narices amarillas y negras, barandas rojas y cartel "MICROESTADIO" en la fachada. Los muros y el techo más cercanos a la cámara se ocultan solos para ver el interior.
 - Puestos ocupados con el nombre del sponsor (o su logo) y puestos libres resaltados como **DISPONIBLE**.
 - Panel de detalle de cada puesto (medidas, m², acceso y visibilidad) con el botón **Quiero este espacio**, que abre WhatsApp con un mensaje ya escrito.
 - Vistas de cámara predefinidas, filtro "Solo disponibles", referencias y botón **Descargar imagen** (PNG).

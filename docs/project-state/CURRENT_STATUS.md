@@ -9,4 +9,5 @@
 ## Pendientes
 - Reemplazar el número de WhatsApp de prueba (`VENUE_DATA.whatsapp`).
 - Subir los logos a `logos/`.
+- Capacidad: la UTN FRGP informa 3.500 sentados y 2.800 m² cubiertos; el mapa usa ~3.000 y una nave de ~50 × 47 m. Confirmar.
 - Confirmar las medidas estimadas contra el plano original (marcadas con `estimated`).
