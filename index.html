@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultra Games BA · Mapa de sponsors</title>
+<meta name="description" content="Mapa 3D interactivo de sponsors de Ultra Games BA en el Microestadio UTN Gral. Pacheco.">
+<meta property="og:title" content="Ultra Games BA · Mapa de sponsors">
+<meta property="og:description" content="Elegí tu espacio en el Microestadio UTN Gral. Pacheco.">
+<meta name="theme-color" content="#0d0f12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Color de acento: cambialo por el color de la marca y se actualiza todo (UI + 3D). */
+    --accent: #8fe04a;
+    --accent-ink: #0b1205;
+    --bg: #0d0f12;
+    --surface: rgba(18, 21, 26, 0.86);
+    --surface-solid: #14171c;
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #eef1f4;
+    --muted: #9aa3ad;
+    --occupied-a: #ffc928;
+    --occupied-b: #ff8a1f;
+    --radius: 14px;
+    --header-h: 64px;
+    --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --font-body: "Barlow", system-ui, sans-serif;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--font-body); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button { font: inherit; color: inherit; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: fixed; inset: 0 0 auto 0; height: var(--header-h); z-index: 30;
+    display: flex; align-items: center; gap: 14px; padding: 0 18px;
+    padding-top: env(safe-area-inset-top);
+    background: linear-gradient(180deg, rgba(13,15,18,0.98), rgba(13,15,18,0.82));
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .brand-mark { width: 38px; height: 38px; flex: none; }
+  .brand { display: flex; flex-direction: column; line-height: 1; min-width: 0; }
+  .brand h1 { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: 26px; letter-spacing: 0.04em; }
+  .brand h1 span { color: var(--accent); }
+  .brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 40px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    background: rgba(255,255,255,0.06); border: 1px solid var(--line);
+    font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.05em; text-transform: uppercase;
+    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn svg { width: 18px; height: 18px; }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover { background: rgba(255,255,255,0.11); border-color: rgba(255,255,255,0.18); }
+  }
+
+  /* ---------- Stage ---------- */
+  #stage { position: fixed; inset: var(--header-h) 0 0 0; touch-action: none; }
+  #stage canvas { display: block; outline: none; }
+  #labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #loading { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--bg); transition: opacity 400ms ease; font-family: var(--font-display); letter-spacing: 0.2em; color: var(--muted); }
+  #loading.done { opacity: 0; pointer-events: none; }
+
+  /* ---------- Floating cards ---------- */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+
+  #info { position: fixed; z-index: 20; top: calc(var(--header-h) + 14px); left: 14px; width: 260px; padding: 14px 16px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; margin-bottom: 14px; }
+  .fact b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 24px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .fact span { font-size: 11.5px; color: var(--muted); }
+  .fact.hl b { color: var(--accent); }
+  .card h3 { margin: 0 0 8px; font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
+  .legend li { display: flex; align-items: center; gap: 9px; }
+  .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; border: 1px solid rgba(255,255,255,0.15); }
+  .sw.dash { background: transparent !important; border: 2px dashed var(--accent); }
+  .sw.avail { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+  #info-toggle { display: none; }
+
+  #filter { position: fixed; z-index: 20; top: calc(var(--header-h) + 14px); right: 14px; display: flex; padding: 4px; gap: 4px; }
+  #filter button {
+    border: 0; background: transparent; cursor: pointer; height: 34px; padding: 0 12px; border-radius: 9px;
+    font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted);
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+  #filter button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+  #views { position: fixed; z-index: 20; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; padding: 5px; max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+  #views::-webkit-scrollbar { display: none; }
+  #views button {
+    flex: none; border: 0; background: transparent; cursor: pointer; height: 38px; padding: 0 14px; border-radius: 10px;
+    font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out);
+  }
+  #views button:active { transform: scale(0.97); }
+  #views button[aria-pressed="true"] { background: rgba(255,255,255,0.1); color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+  @media (hover: hover) and (pointer: fine) { #views button:hover { color: var(--text); } }
+
+  #compass { position: fixed; z-index: 20; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+  #compass .needle { width: 30px; height: 30px; display: grid; place-items: start center; }
+  #compass .needle b { font-family: var(--font-display); font-weight: 800; font-size: 12px; color: var(--accent); line-height: 1; }
+  #compass .needle i { display: block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 9px solid var(--accent); margin: 1px auto 0; }
+
+  #hint { position: fixed; z-index: 19; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); font-size: 12.5px; color: var(--muted); background: rgba(13,15,18,0.7); padding: 6px 12px; border-radius: 999px; pointer-events: none; transition: opacity 400ms ease; white-space: nowrap; }
+  #hint.gone { opacity: 0; }
+
+  /* ---------- Detail panel ---------- */
+  #panel {
+    position: fixed; z-index: 40; top: calc(var(--header-h) + 14px); right: 14px; bottom: 14px; width: 360px;
+    padding: 22px 22px 20px; display: flex; flex-direction: column; overflow-y: auto;
+    transform: translateX(calc(100% + 24px)); transition: transform 320ms var(--ease-out);
+    background: var(--surface-solid);
+  }
+  #panel.open { transform: none; }
+  #panel .close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,0.05); cursor: pointer; display: grid; place-items: center; }
+  #panel .close svg { width: 16px; height: 16px; }
+  .p-kicker { font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  #panel h2 { margin: 4px 0 10px; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0.01em; }
+  .status { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; background: rgba(255,255,255,0.07); }
+  .status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .status.avail { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+  .status.taken { color: var(--occupied-a); }
+  .status.na { color: var(--muted); }
+  .p-logo { margin: 16px 0 0; height: 70px; display: none; align-items: center; justify-content: center; background: #fff; border-radius: 10px; padding: 10px; }
+  .p-logo img { max-height: 100%; max-width: 100%; }
+  #panel dl { margin: 18px 0 0; display: grid; gap: 0; }
+  #panel dl div { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.4; }
+  #panel dt { color: var(--muted); }
+  #panel dd { margin: 0; }
+  .cta {
+    margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 12px; text-decoration: none;
+    background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 800; font-size: 19px; letter-spacing: 0.06em; text-transform: uppercase;
+    box-shadow: 0 8px 28px color-mix(in srgb, var(--accent) 35%, transparent);
+    transition: transform 160ms var(--ease-out), filter 160ms ease;
+  }
+  .cta:active { transform: scale(0.97); }
+  .cta svg { width: 22px; height: 22px; }
+  @media (hover: hover) and (pointer: fine) { .cta:hover { filter: brightness(1.08); } }
+  .p-spacer { flex: 1; min-height: 18px; }
+  .p-note { font-size: 13px; color: var(--muted); margin: 0; }
+
+  /* ---------- 3D labels ---------- */
+  .lbl { pointer-events: none; transition: opacity 250ms ease; }
+  .lbl-in { transform: scale(var(--ls, 1)); transform-origin: 50% 100%; transition: opacity 200ms ease; }
+  .tag {
+    display: flex; align-items: center; gap: 7px; padding: 4px 10px 4px 4px; border-radius: 999px; white-space: nowrap;
+    background: rgba(12,14,17,0.88); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+    font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: 0.05em;
+  }
+  .tag .n { min-width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; color: #111; background: var(--c, #fff); padding: 0 5px; }
+  .tag img { height: 20px; max-width: 70px; object-fit: contain; background: #fff; border-radius: 4px; padding: 1px 3px; }
+  .tag.avail { background: var(--accent); color: var(--accent-ink); border-color: transparent; animation: pulse 1.8s ease-in-out infinite; }
+  .tag.avail .n { background: var(--accent-ink); color: var(--accent); }
+  .tag.small { font-size: 12px; padding: 2px 8px 2px 3px; }
+  .tag.small .n { min-width: 18px; height: 18px; font-size: 11px; }
+  #labels.far .tag.small .t, #labels.far .zone small { display: none; }
+  #labels.far .tag.small { padding-right: 3px; }
+  .tag.sel { outline: 2px solid #fff; outline-offset: 2px; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 50% { box-shadow: 0 0 0 8px transparent; } }
+  .zone { font-family: var(--font-display); font-weight: 700; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.82); text-shadow: 0 1px 6px rgba(0,0,0,0.9); text-align: center; white-space: nowrap; line-height: 1.15; }
+  .zone small { display: block; font-family: var(--font-body); font-weight: 500; letter-spacing: 0.02em; text-transform: none; font-size: 12px; color: rgba(255,255,255,0.6); }
+  .entry { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 800; font-size: 15px; letter-spacing: 0.06em; white-space: nowrap; box-shadow: 0 4px 18px rgba(0,0,0,0.5); }
+  .entry svg { width: 18px; height: 18px; }
+  .entry.exit { background: #0f9d48; color: #fff; }
+  .entry.na { background: #3a4049; color: #d7dbe0; font-size: 13px; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 760px) {
+    :root { --header-h: 56px; }
+    header { padding: 0 12px; gap: 10px; }
+    .brand-mark { width: 30px; height: 30px; }
+    .brand h1 { font-size: 21px; }
+    .brand p { font-size: 11.5px; }
+    .btn .lbl-txt { display: none; }
+    .btn { padding: 0 11px; }
+    #info { top: auto; left: 12px; right: 12px; bottom: calc(70px + env(safe-area-inset-bottom)); width: auto; display: none; }
+    #info.show { display: block; }
+    #info-toggle { display: inline-flex; }
+    #filter { top: calc(var(--header-h) + 10px); right: 10px; }
+    #filter button { height: 32px; padding: 0 10px; font-size: 13px; }
+    #views { left: 10px; right: 64px; transform: none; max-width: none; bottom: calc(12px + env(safe-area-inset-bottom)); }
+    #compass { right: 10px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+    #hint { bottom: calc(68px + env(safe-area-inset-bottom)); font-size: 11.5px; }
+    #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 78vh; border-radius: 20px 20px 0 0; padding: 26px 20px calc(18px + env(safe-area-inset-bottom)); transform: translateY(105%); }
+    #panel::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(255,255,255,0.2); }
+    #panel h2 { font-size: 34px; }
+    #panel dl div { grid-template-columns: 96px 1fr; padding: 9px 0; font-size: 14px; }
+    .cta { margin-top: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: 0ms !important; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="loading">CARGANDO ESTADIO…</div>
+
+<header>
+  <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+    <path d="M20 2 36 11v18L20 38 4 29V11z" fill="none" stroke="#fff" stroke-width="2.4"/>
+    <path d="M13.5 12.5h4v11a2.5 2.5 0 0 0 5 0v-11h4v11a6.5 6.5 0 0 1-13 0z" fill="var(--accent)"/>
+  </svg>
+  <div class="brand">
+    <h1>ULTRA GAMES <span>BA</span></h1>
+    <p>Mapa de sponsors – Microestadio UTN Gral. Pacheco</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn" id="info-toggle" aria-expanded="false" aria-controls="info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      <span class="lbl-txt">Referencias</span>
+    </button>
+    <button class="btn" id="download" title="Descargar imagen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+      <span class="lbl-txt">Descargar imagen</span>
+    </button>
+  </div>
+</header>
+
+<main id="stage" aria-label="Mapa 3D del estadio"><div id="labels"></div></main>
+
+<section id="info" class="card" aria-label="Datos clave y referencias">
+  <div class="facts" id="facts"></div>
+  <h3>Referencias</h3>
+  <ul class="legend" id="legend"></ul>
+</section>
+
+<div id="filter" class="card" role="group" aria-label="Filtro de puestos">
+  <button data-filter="all" aria-pressed="true">Mostrar todos</button>
+  <button data-filter="avail" aria-pressed="false">Solo disponibles</button>
+</div>
+
+<nav id="views" class="card" aria-label="Vistas de cámara"></nav>
+<div id="compass" class="card" title="Norte"><div class="needle"><i></i><b>N</b></div></div>
+<div id="hint">Arrastrá para girar · pellizcá para zoom · tocá un puesto</div>
+
+<aside id="panel" class="card" aria-hidden="true" aria-live="polite">
+  <button class="close" aria-label="Cerrar"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
+  <div class="p-kicker" id="p-kicker"></div>
+  <h2 id="p-title"></h2>
+  <div class="status" id="p-status"></div>
+  <div class="p-logo" id="p-logo"><img alt=""></div>
+  <dl id="p-dl"></dl>
+  <div class="p-spacer"></div>
+  <a class="cta" id="p-cta" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+    Quiero este espacio
+  </a>
+</aside>
+
+<script type="module">
+/* =====================================================================
+   VENUE_DATA — todo lo editable está acá.
+   - Para asignar un sponsor: poné su nombre en `sponsor`.
+   - Para liberar un espacio: `sponsor: null` (se muestra como DISPONIBLE).
+   - Logos: subí `logos/NOMBRE.png` (mismo nombre que `sponsor`) o usá `logo: 'logos/archivo.png'`.
+   - Unidades: metros. Eje X = oeste→este, Z = norte→sur.
+   ===================================================================== */
+const VENUE_DATA = {
+  event: {
+    name: 'Ultra Games BA',
+    venue: 'Microestadio Univ. Decano Ing. Eugenio Ricciolini – UTN Gral. Pacheco',
+    address: 'Av. H. Yrigoyen 288, General Pacheco, Buenos Aires',
+  },
+
+  // WhatsApp de contacto (formato internacional, sin + ni espacios). PLACEHOLDER: reemplazar.
+  whatsapp: '5491100000000',
+  whatsappMessage: 'Hola, me interesa el puesto {puesto} en Ultra Games BA',
+
+  // Colores de la escena 3D. El color de "disponible" sale de la variable CSS --accent.
+  colors: {
+    occupiedA: '#ffc928',   // puestos 1–6 (amarillo)
+    occupiedB: '#ff8a1f',   // puestos 7–10 (naranja)
+    storage: '#6b7280',     // depósito / vestuario (gris)
+    wall: '#0a0a0a',        // muro estructural (negro)
+    restroom: '#7cc8f2',    // baños (celeste)
+    railing: '#e1262c',     // baranda de seguridad (rojo)
+    floor: '#1f6b35',       // cancha (verde)
+    outdoorTaken: '#ffc928' // gazebos ocupados en la playa exterior
+  },
+
+  dims: {
+    length: 50,                                   // largo total del frente (= largo del pasillo)
+    stand: { rows: 22, rowDepth: 0.8, rowRise: 0.42, capacity: 3000 }, // filas/profundidad: estimated
+    floor: { width: 40, depth: 20, level: -2 },   // cancha 40 × 20 m, hundida a −2 m
+    restroom: { depth: 12, height: 3 },           // estimated (ancho = (50 − 40) / 2 = 5 m)
+    corridor: { width: 2.7 },                     // pasillo interior 2,70 × 50 m
+    booth: { width: 3.3, depth: 6, height: 3 },   // 19,8 m² (altura: estimated)
+    covered: { depth: 6, roofHeight: 4.2 },       // techo cubierto (altura: estimated)
+    outdoor: { depth: 10, spotWidth: 3, spotDepth: 3, perRow: 7 }, // medidas de cada posición: estimated
+  },
+
+  // Tipos de acceso que se muestran en el panel.
+  access: {
+    A: 'Doble puerta de vidrio hacia el pasillo',
+    B: 'Solo por el pasillo interior (sin puerta exterior)',
+    outdoor: 'Exterior, en la playa (gazebo o stand propio)',
+  },
+
+  // Fila de puestos, de OESTE a ESTE. Los anchos deben sumar dims.length (50 m).
+  row: [
+    { type: 'stairs', kind: 'entrance', width: 4.5 },  // escalera + ENTRADA PRINCIPAL — width: estimated
+    { type: 'booth', id: 1,  group: 'A', sponsor: 'IKR',     note: 'Junto a la entrada principal: el primer puesto que ve todo el público al ingresar.' },
+    { type: 'booth', id: 2,  group: 'A', sponsor: 'BOOSTER', note: 'Frente al pasillo principal de circulación, a metros de la entrada.' },
+    { type: 'booth', id: 3,  group: 'A', sponsor: 'ROCKET',  note: 'Frente al pasillo principal de circulación, con vista a la cancha.' },
+    { type: 'booth', id: 4,  group: 'A', sponsor: 'VLOT',    note: 'Frente al pasillo principal de circulación, a la altura del centro de la cancha.' },
+    { type: 'booth', id: 5,  group: 'A', sponsor: 'TRS',     note: 'Frente al pasillo principal de circulación, a la altura del centro de la cancha.' },
+    { type: 'booth', id: 6,  group: 'A', sponsor: 'BV',      note: 'Frente al pasillo principal de circulación, con vista a la cancha.' },
+    { type: 'wall', width: 0.6 },                       // muro estructural — width: estimated
+    { type: 'booth', id: 7,  group: 'B', sponsor: 'DB',      note: 'Sobre el pasillo interior, tramo este; acceso exclusivo desde el pasillo.' },
+    { type: 'booth', id: 8,  group: 'B', sponsor: 'LUJA',    note: 'Sobre el pasillo interior, tramo este; acceso exclusivo desde el pasillo.' },
+    { type: 'storage', width: 7.4 },                    // depósito / vestuario local — width: estimated
+    { type: 'booth', id: 9,  group: 'B', sponsor: null,      note: 'Frente al pasillo interior, a la altura del lateral este de la cancha; tránsito constante.' },
+    { type: 'booth', id: 10, group: 'B', sponsor: null,      note: 'Último puesto del pasillo, junto a la salida de emergencia y frente al lateral este de la cancha.' },
+    { type: 'stairs', kind: 'emergency', width: 4.5 },  // escalera SALIDA DE EMERGENCIA — width: estimated
+  ],
+
+  // Playa exterior: 2 filas de 7 posiciones opcionales (E1–E7 = fila junto al techo, E8–E14 = fila exterior), de oeste a este.
+  outdoor: [
+    { id: 'E1',  sponsor: 'BRAIDS', note: 'Junto a la entrada principal: primera posición al llegar al estadio.' },
+    { id: 'E2',  sponsor: null }, { id: 'E3',  sponsor: null }, { id: 'E4',  sponsor: null },
+    { id: 'E5',  sponsor: null }, { id: 'E6',  sponsor: null }, { id: 'E7',  sponsor: null },
+    { id: 'E8',  sponsor: null }, { id: 'E9',  sponsor: null }, { id: 'E10', sponsor: null },
+    { id: 'E11', sponsor: null }, { id: 'E12', sponsor: null }, { id: 'E13', sponsor: null },
+    { id: 'E14', sponsor: null },
+  ],
+
+  showPeople: true, // figuras low-poly para dar escala
+};
+/* ===================================================================== */
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const D = VENUE_DATA.dims;
+const C = VENUE_DATA.colors;
+const css = getComputedStyle(document.documentElement);
+const ACCENT = new THREE.Color(css.getPropertyValue('--accent').trim() || '#8fe04a');
+const ACCENT_HEX = '#' + ACCENT.getHexString();
+const isCoarse = matchMedia('(pointer: coarse)').matches;
+const isSmall = matchMedia('(max-width: 760px)').matches;
+const fmt = (n, d = 2) => n.toLocaleString('es-AR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtA = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });
+
+// ---- Layout (north = −Z) ---------------------------------------------
+const L = D.length, X0 = -L / 2;
+const Z = {
+  floorN: -D.floor.depth, floorS: 0,
+  corrN: 0, corrS: D.corridor.width,
+  boothN: D.corridor.width, boothS: D.corridor.width + D.booth.depth,
+};
+Z.covN = Z.boothS; Z.covS = Z.covN + D.covered.depth;
+Z.outN = Z.covS; Z.outS = Z.outN + D.outdoor.depth;
+Z.standS = Z.floorN; Z.standN = Z.floorN - D.stand.rows * D.stand.rowDepth;
+const FL = D.floor.level;
+const restroomW = (L - D.floor.width) / 2;
+
+// ---- Renderer / scene --------------------------------------------------
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+stage.prepend(renderer.domElement);
+
+const labelRenderer = new CSS2DRenderer({ element: document.getElementById('labels') });
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d0f12);
+scene.fog = new THREE.Fog(0x0d0f12, 110, 260);
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.3, 600);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 2.5;
+controls.maxDistance = 170;
+controls.maxPolarAngle = Math.PI / 2 - 0.04; // nunca por debajo del horizonte
+controls.screenSpacePanning = false;
+
+// ---- Lights --------------------------------------------------------------
+scene.add(new THREE.HemisphereLight(0xfff0dc, 0x1a1d22, 1.1));
+const sun = new THREE.DirectionalLight(0xffe0b0, 2.4);
+sun.position.set(34, 62, 44);
+sun.target.position.set(0, 0, -6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isSmall ? 1024 : 2048, isSmall ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 180 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.03;
+scene.add(sun, sun.target);
+const rim = new THREE.DirectionalLight(0x86a8ff, 0.5);
+rim.position.set(-40, 30, -50);
+scene.add(rim);
+for (const x of [-12, 12]) {
+  const p = new THREE.PointLight(0xffb060, 420, 0, 2);
+  p.position.set(x, 13, -10);
+  scene.add(p);
+}
+
+// ---- Helpers -------------------------------------------------------------
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.82, metalness: 0.04, ...o });
+function box(w, h, d, material, x, y, z, { cast = true, receive = true } = {}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  m.position.set(x, y, z);
+  m.castShadow = cast; m.receiveShadow = receive;
+  scene.add(m);
+  return m;
+}
+function flatPlane(w, d, material, x, y, z) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), material);
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(x, y, z);
+  m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  return t;
+}
+function fitText(g, text, maxW, size, weight = 800, family = '"Barlow Condensed"') {
+  let s = size;
+  do { g.font = `${weight} ${s}px ${family}`; s -= 2; } while (g.measureText(text).width > maxW && s > 8);
+}
+function addLabel(html, x, y, z, cls = '') {
+  const el = document.createElement('div');
+  el.className = 'lbl';
+  el.innerHTML = `<div class="lbl-in ${cls}">${html}</div>`;
+  const o = new CSS2DObject(el);
+  o.position.set(x, y, z);
+  o.center.set(0.5, 1);
+  scene.add(o);
+  labels.push(o);
+  return o;
+}
+const labels = [];
+const pickables = [];
+const items = [];
+const animated = []; // fn(t)
+const occluders = []; // meshes that hide labels behind them
+
+// ---- Ground (with hole for the sunken floor + stands) -------------------
+{
+  const s = new THREE.Shape([new THREE.Vector2(-160, -130), new THREE.Vector2(160, -130), new THREE.Vector2(160, 160), new THREE.Vector2(-160, 160)]);
+  // shape y = −world z
+  s.holes.push(new THREE.Path([new THREE.Vector2(X0, 0), new THREE.Vector2(-X0, 0), new THREE.Vector2(-X0, -Z.standN + 0.4), new THREE.Vector2(X0, -Z.standN + 0.4)]));
+  const g = new THREE.Mesh(new THREE.ShapeGeometry(s), mat(0x121519, { roughness: 1 }));
+  g.rotation.x = -Math.PI / 2;
+  g.receiveShadow = true;
+  scene.add(g);
+}
+
+// ---- Sunken pit: base, retaining walls -----------------------------------
+const concrete = mat(0x3b4048);
+flatPlane(L, D.floor.depth, mat(0x23272d), 0, FL, (Z.floorN + Z.floorS) / 2);
+box(L + 0.6, -FL, 0.3, concrete, 0, FL / 2, 0.15, { cast: false });                       // muro sur (bajo el pasillo)
+for (const sx of [-1, 1]) box(0.3, -FL, -Z.standN, concrete, sx * (L / 2 + 0.15), FL / 2, Z.standN / 2, { cast: false });
+
+// ---- Competition floor ---------------------------------------------------
+function floorTexture() {
+  const W = 2048, H = 1024, s = W / D.floor.width;
+  return canvasTex(W, H, (g) => {
+    g.fillStyle = C.floor; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < D.floor.width; i++) for (let j = 0; j < D.floor.depth; j++) {
+      if ((i + j) % 2) { g.fillStyle = 'rgba(255,255,255,0.03)'; g.fillRect(i * s, j * s, s, s); }
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = 0.1 * s;
+    g.strokeRect(0.6 * s, 0.6 * s, W - 1.2 * s, H - 1.2 * s);
+    g.beginPath(); g.moveTo(W / 2, 0.6 * s); g.lineTo(W / 2, H - 0.6 * s); g.stroke();
+    g.beginPath(); g.arc(W / 2, H / 2, 3 * s, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(W / 2, H / 2, 0.25 * s, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+    // carriles de competencia
+    g.lineWidth = 0.05 * s; g.strokeStyle = 'rgba(255,255,255,0.35)'; g.setLineDash([0.6 * s, 0.5 * s]);
+    for (let k = 1; k < 5; k++) { const y = 0.6 * s + k * (H - 1.2 * s) / 5; g.beginPath(); g.moveTo(0.6 * s, y); g.lineTo(W / 2 - 3.6 * s, y); g.moveTo(W / 2 + 3.6 * s, y); g.lineTo(W - 0.6 * s, y); g.stroke(); }
+    g.setLineDash([]);
+    g.fillStyle = 'rgba(255,255,255,0.13)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `italic 800 ${2.6 * s}px "Barlow Condensed"`;
+    g.fillText('ULTRA GAMES', W / 4 + 0.6 * s, H / 2);
+    g.fillText('BUENOS AIRES', (3 * W) / 4 - 0.6 * s, H / 2);
+  });
+}
+
+// ---- Stands (tribuna) ------------------------------------------------------
+function buildStands() {
+  const { rows, rowDepth, rowRise } = D.stand;
+  const steps = [], seatsA = [], seatsB = [];
+  for (let r = 0; r < rows; r++) {
+    const h = (r + 1) * rowRise, z = Z.standS - rowDepth * (r + 0.5);
+    const s = new THREE.BoxGeometry(L, h, rowDepth); s.translate(0, FL + h / 2, z); steps.push(s);
+    const seat = new THREE.BoxGeometry(L - 0.8, 0.32, 0.42); seat.translate(0, FL + h + 0.16, z + 0.12);
+    (r % 2 ? seatsA : seatsB).push(seat);
+  }
+  const add = (geos, m) => { const mesh = new THREE.Mesh(mergeGeometries(geos), m); mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); occluders.push(mesh); };
+  add(steps, mat(0x4a5059));
+  add(seatsA, mat(0x26303b));
+  add(seatsB, mat(0x2e3a48));
+  const top = FL + rows * rowRise;
+  box(L + 0.6, top - FL + 2.2, 0.5, mat(0x1b1f25), 0, (top + 2.2 + FL) / 2, Z.standN - 0.25);
+  // cartel LED frente a la tribuna
+  const led = canvasTex(2048, 64, (g, w, h) => {
+    g.fillStyle = '#07090b'; g.fillRect(0, 0, w, h);
+    g.font = 'italic 800 46px "Barlow Condensed"'; g.textBaseline = 'middle';
+    let x = 10; const parts = ['ULTRA GAMES BA', '•', 'MICROESTADIO UTN PACHECO', '•'];
+    while (x < w) for (const p of parts) { g.fillStyle = p === '•' ? '#fff' : ACCENT_HEX; g.fillText(p, x, h / 2 + 2); x += g.measureText(p).width + 26; }
+  });
+  led.wrapS = THREE.RepeatWrapping; led.repeat.set(2, 1);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(L, 0.9, 0.2), [mat(0x0a0b0d), mat(0x0a0b0d), mat(0x0a0b0d), mat(0x0a0b0d), new THREE.MeshBasicMaterial({ map: led, toneMapped: false }), mat(0x0a0b0d)]);
+  board.position.set(0, FL + 0.45, Z.standS - 0.12);
+  board.castShadow = true;
+  scene.add(board);
+  animated.push((t) => { led.offset.x = (t * 0.02) % 1; });
+  addLabel(`<div class="zone">Tribuna Principal Norte<small>~${D.stand.capacity.toLocaleString('es-AR')} espectadores</small></div>`, 0, top + 1.2, Z.standN + 2, '');
+}
+
+// ---- Restrooms -------------------------------------------------------------
+function buildRestrooms() {
+  const m = mat(C.restroom, { roughness: 0.6 });
+  for (const sx of [-1, 1]) {
+    const x = sx * (D.floor.width / 2 + restroomW / 2);
+    occluders.push(box(restroomW - 0.3, D.restroom.height, D.restroom.depth, m, x, FL + D.restroom.height / 2, -D.floor.depth / 2));
+    addLabel(`<div class="zone">Baño</div>`, x, FL + D.restroom.height + 0.9, -D.floor.depth / 2);
+  }
+}
+
+// ---- Railing ---------------------------------------------------------------
+function buildRailing() {
+  const w = D.floor.width, z = 0.12, parts = [];
+  const n = Math.round(w / 2);
+  for (let i = 0; i <= n; i++) { const p = new THREE.CylinderGeometry(0.045, 0.045, 1.1, 8); p.translate(-w / 2 + (i * w) / n, 0.55, z); parts.push(p); }
+  for (const y of [1.1, 0.55]) { const r = new THREE.CylinderGeometry(0.05, 0.05, w, 8); r.rotateZ(Math.PI / 2); r.translate(0, y, z); parts.push(r); }
+  const m = new THREE.Mesh(mergeGeometries(parts), mat(C.railing, { roughness: 0.4, metalness: 0.3, emissive: new THREE.Color(C.railing), emissiveIntensity: 0.15 }));
+  m.castShadow = true;
+  scene.add(m);
+}
+
+// ---- Corridor --------------------------------------------------------------
+function buildCorridor() {
+  flatPlane(L, D.corridor.width, mat(0x2c3139, { roughness: 0.45, metalness: 0.1 }), 0, 0.01, (Z.corrN + Z.corrS) / 2);
+  const stripe = new THREE.MeshBasicMaterial({ color: ACCENT, toneMapped: false });
+  flatPlane(L, 0.06, stripe, 0, 0.02, Z.corrS - 0.12);
+  addLabel(`<div class="zone">Pasillo interior<small>${fmt(D.corridor.width)} × ${L} m</small></div>`, -10, 0.4, (Z.corrN + Z.corrS) / 2);
+}
+
+// ---- Booth row -------------------------------------------------------------
+const glowTex = canvasTex(256, 256, (g, w, h) => {
+  const gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+
+function boothFrontTexture(b, color, avail, w, h) {
+  const ppm = 160, W = Math.round(w * ppm), H = Math.round(h * ppm);
+  return canvasTex(W, H, (g) => {
+    g.fillStyle = color; g.fillRect(0, 0, W, H);
+    const shade = g.createLinearGradient(0, 0, 0, H); shade.addColorStop(0, 'rgba(0,0,0,0)'); shade.addColorStop(1, 'rgba(0,0,0,0.28)');
+    g.fillStyle = shade; g.fillRect(0, 0, W, H);
+    const fh = 0.78 * ppm;
+    g.fillStyle = '#0d0f12'; g.fillRect(0, 0, W, fh);
+    g.fillStyle = color; g.fillRect(0, fh - 6, W, 6);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const name = avail ? 'DISPONIBLE' : b.sponsor;
+    g.fillStyle = avail ? ACCENT_HEX : '#ffffff';
+    fitText(g, name, W - 36, 90);
+    g.fillText(name, W / 2, fh / 2 + 4);
+    g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = '700 30px "Barlow Condensed"'; g.textAlign = 'left';
+    g.fillText(String(b.id).padStart(2, '0'), 10, fh + 22);
+    // puertas
+    const dh = 2.05 * ppm, base = H - 4;
+    if (b.group === 'A') {
+      const dw = 0.62 * ppm, x0 = W / 2 - dw - 3;
+      for (let k = 0; k < 2; k++) {
+        const x = x0 + k * (dw + 6);
+        g.fillStyle = '#1b2026'; g.fillRect(x - 5, base - dh - 5, dw + 10, dh + 5);
+        const gl = g.createLinearGradient(x, base - dh, x + dw, base); gl.addColorStop(0, '#a9d4ee'); gl.addColorStop(0.5, '#5f8fb0'); gl.addColorStop(1, '#2d4a60');
+        g.fillStyle = gl; g.fillRect(x, base - dh, dw, dh);
+        g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(x + dw * 0.15, base - dh + 10, 5, dh - 20);
+        g.fillStyle = '#c9ced4'; g.fillRect(k ? x + 8 : x + dw - 12, base - dh / 2 - 26, 4, 52);
+      }
+    } else {
+      const dw = 1.1 * ppm;
+      g.fillStyle = '#1b2026'; g.fillRect(W / 2 - dw / 2 - 5, base - dh - 5, dw + 10, dh + 5);
+      g.fillStyle = '#0a0c0f'; g.fillRect(W / 2 - dw / 2, base - dh, dw, dh);
+    }
+  });
+}
+function boothRoofTexture(b, color, avail, w, d) {
+  const ppm = 80, W = Math.round(w * ppm), H = Math.round(d * ppm);
+  return canvasTex(W, H, (g) => {
+    g.fillStyle = color; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+    g.fillStyle = 'rgba(0,0,0,0.78)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 150px "Barlow Condensed"';
+    g.fillText(String(b.id), W / 2, H * 0.36);
+    const name = avail ? 'DISPONIBLE' : b.sponsor;
+    fitText(g, name, W - 24, 62);
+    g.fillText(name, W / 2, H * 0.66);
+  });
+}
+
+function loadLogo(name, explicit) {
+  const url = explicit || `logos/${encodeURIComponent(name)}.png`;
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => res({ url, img });
+    img.onerror = () => res(null);
+    img.src = url;
+  });
+}
+
+function buildBooth(b, x0, w) {
+  const avail = !b.sponsor;
+  const d = D.booth.depth, h = D.booth.height, gw = w - 0.1;
+  const cx = x0 + w / 2, cz = (Z.boothN + Z.boothS) / 2;
+  const baseHex = avail ? ACCENT_HEX : (b.group === 'A' ? C.occupiedA : C.occupiedB);
+  const bodyMat = mat(baseHex, { roughness: 0.7, emissive: avail ? ACCENT.clone() : new THREE.Color(0xffffff), emissiveIntensity: 0 });
+  const body = box(gw, h, d, bodyMat, cx, h / 2, cz);
+  const frontMat = mat(0xffffff, { map: boothFrontTexture(b, baseHex, avail, gw, h), roughness: 0.6 });
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(gw, h), frontMat);
+  front.rotation.y = Math.PI; front.position.set(cx, h / 2, Z.boothN - 0.012);
+  const roofMat = mat(0xffffff, { map: boothRoofTexture(b, baseHex, avail, gw, d), roughness: 0.7 });
+  const roof = new THREE.Mesh(new THREE.PlaneGeometry(gw, d), roofMat);
+  roof.rotation.x = -Math.PI / 2; roof.position.set(cx, h + 0.012, cz);
+  front.receiveShadow = roof.receiveShadow = true;
+  scene.add(front, roof);
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(body.geometry), new THREE.LineBasicMaterial({ color: 0xffffff, toneMapped: false }));
+  edges.position.copy(body.position); edges.scale.setScalar(1.012); edges.visible = false; scene.add(edges);
+  let glow = null;
+  if (avail) {
+    glow = new THREE.Mesh(new THREE.PlaneGeometry(gw + 3, d + 3), new THREE.MeshBasicMaterial({ map: glowTex, color: ACCENT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    glow.rotation.x = -Math.PI / 2; glow.position.set(cx, 0.03, cz); scene.add(glow);
+  }
+  const area = w * d;
+  const label = addLabel(
+    `<div class="tag ${avail ? 'avail' : ''}" style="--c:${baseHex}"><span class="n">${b.id}</span><span class="t">${avail ? 'DISPONIBLE' : b.sponsor}</span></div>`,
+    cx, h + (b.id % 2 ? 1.5 : 2.7), cz + (b.id % 2 ? 1.3 : -1.3));
+  const item = {
+    kind: 'booth', key: `p${b.id}`, code: String(b.id), title: `Puesto ${b.id}`, kicker: 'Puesto interior',
+    sponsor: b.sponsor, avail, w, d, area, access: VENUE_DATA.access[b.group], note: b.note, group: b.group,
+    body, bodyMat, fadeMats: [bodyMat, frontMat, roofMat], extra: [], edges, glow, label, color: baseHex,
+    center: new THREE.Vector3(cx, h, cz), exportText: avail ? `${b.id} · DISPONIBLE` : `${b.id} · ${b.sponsor}`,
+  };
+  body.userData.item = item; label.userData.own = body;
+  pickables.push(body); occluders.push(body);
+  items.push(item);
+  if (!avail) {
+    loadLogo(b.sponsor, b.logo).then((r) => {
+      if (!r) return;
+      item.logo = r.url;
+      const t = label.element.querySelector('.t'); t.innerHTML = `<img src="${r.url}" alt="${b.sponsor}">`;
+      const tex = new THREE.Texture(r.img); tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
+      const ar = r.img.width / r.img.height, maxW = gw * 0.86, maxH = 0.62;
+      let lw = maxW, lh = maxW / ar; if (lh > maxH) { lh = maxH; lw = maxH * ar; }
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(gw - 0.06, 0.74), mat(0xffffff, { roughness: 0.5 }));
+      back.rotation.y = Math.PI; back.position.set(cx, h - 0.39, Z.boothN - 0.02);
+      const logo = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.6 }));
+      logo.rotation.y = Math.PI; logo.position.set(cx, h - 0.39, Z.boothN - 0.03);
+      logo.material.userData.alwaysTransparent = true;
+      scene.add(back, logo);
+      item.fadeMats.push(back.material, logo.material);
+      applyFilter();
+    });
+  }
+}
+
+function buildStairs(kind, x0, w) {
+  const steps = 10, run = 0.5, rise = 0.2, sw = w - 0.4;
+  const cx = x0 + w / 2;
+  const parts = [];
+  for (let i = 0; i < steps; i++) { const s = new THREE.BoxGeometry(sw, rise * (i + 1), run); s.translate(cx, (rise * (i + 1)) / 2, Z.boothN + run * (i + 0.5)); parts.push(s); }
+  const landing = new THREE.BoxGeometry(sw, rise * steps, D.booth.depth - steps * run); landing.translate(cx, (rise * steps) / 2, Z.boothN + steps * run + (D.booth.depth - steps * run) / 2); parts.push(landing);
+  const m = new THREE.Mesh(mergeGeometries(parts), mat(0x5b616a));
+  m.castShadow = m.receiveShadow = true; scene.add(m);
+  const side = mat(0x1c2026);
+  for (const sx of [-1, 1]) occluders.push(box(0.2, D.booth.height, D.booth.depth, side, cx + sx * (w / 2 - 0.1), D.booth.height / 2, (Z.boothN + Z.boothS) / 2));
+  const cz = (Z.covN + Z.covS) / 2;
+  const entrance = kind === 'entrance';
+  const col = entrance ? ACCENT : new THREE.Color(0x19c25e);
+  // flecha en el piso
+  const a = new THREE.Shape(); a.moveTo(0, 1.6); a.lineTo(1.1, 0.3); a.lineTo(0.4, 0.3); a.lineTo(0.4, -1.4); a.lineTo(-0.4, -1.4); a.lineTo(-0.4, 0.3); a.lineTo(-1.1, 0.3); a.closePath();
+  const arrow = new THREE.Mesh(new THREE.ShapeGeometry(a), new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
+  arrow.rotation.x = -Math.PI / 2; if (!entrance) arrow.rotation.z = Math.PI;
+  arrow.position.set(cx, 0.04, cz); scene.add(arrow);
+  // marcador flotante
+  const pin = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.2, 4), new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
+  pin.rotation.x = Math.PI; pin.position.set(cx, 5.6, cz - 1); scene.add(pin);
+  animated.push((t) => { pin.position.y = 5.6 + Math.sin(t * 2.4 + (entrance ? 0 : 1)) * 0.25; pin.rotation.y = t * 0.8; });
+  const icon = entrance
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 4h8v16h-8M3 12h11m-4-4 4 4-4 4"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 4H6v16h8M10 12h11m-4-4 4 4-4 4"/></svg>';
+  addLabel(`<div class="entry ${entrance ? '' : 'exit'}">${icon}${entrance ? 'ENTRADA PRINCIPAL' : 'SALIDA DE EMERGENCIA'}</div>`, cx, 7, cz - 1)
+    .userData.exportText = entrance ? 'ENTRADA PRINCIPAL' : 'SALIDA DE EMERGENCIA';
+}
+
+function buildStorage(x0, w) {
+  const h = D.booth.height, d = D.booth.depth, cx = x0 + w / 2, cz = (Z.boothN + Z.boothS) / 2;
+  const m = mat(C.storage);
+  const body = box(w - 0.1, h, d, m, cx, h / 2, cz);
+  const roofTex = canvasTex(Math.round(w * 60), Math.round(d * 60), (g, W, H) => {
+    g.fillStyle = C.storage; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 5;
+    for (let i = -H; i < W; i += 40) { g.beginPath(); g.moveTo(i, H); g.lineTo(i + H, 0); g.stroke(); }
+    g.fillStyle = 'rgba(255,255,255,0.85)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    fitText(g, 'DEPÓSITO / VESTUARIO', W - 30, 58); g.fillText('DEPÓSITO / VESTUARIO', W / 2, H / 2 - 22);
+    g.font = '700 34px "Barlow Condensed"'; g.fillText('NO DISPONIBLE', W / 2, H / 2 + 30);
+  });
+  const roof = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, d), mat(0xffffff, { map: roofTex }));
+  roof.rotation.x = -Math.PI / 2; roof.position.set(cx, h + 0.012, cz); roof.receiveShadow = true; scene.add(roof);
+  const label = addLabel(`<div class="entry na" style="text-align:center;line-height:1.1">Depósito /<br>Vestuario local</div>`, cx, h + 0.9, cz);
+  label.userData.own = body;
+  const item = {
+    kind: 'storage', key: 'storage', title: 'Depósito / Vestuario local', kicker: 'Espacio de servicio', avail: false, na: true,
+    w, d, area: w * d, access: 'Uso interno del estadio', note: 'Espacio reservado para el estadio y los atletas locales. No disponible para sponsors.',
+    body, bodyMat: m, fadeMats: [m, roof.material], extra: [], label, center: new THREE.Vector3(cx, h, cz), exportText: null,
+  };
+  body.userData.item = item; pickables.push(body); occluders.push(body); items.push(item);
+}
+
+function buildRow() {
+  const total = VENUE_DATA.row.reduce((s, r) => s + (r.width ?? D.booth.width), 0);
+  if (Math.abs(total - L) > 0.05) console.warn(`VENUE_DATA.row suma ${total} m, se esperaban ${L} m`);
+  let x = -total / 2;
+  for (const r of VENUE_DATA.row) {
+    const w = r.width ?? D.booth.width;
+    if (r.type === 'booth') buildBooth(r, x, w);
+    else if (r.type === 'stairs') buildStairs(r.kind, x, w);
+    else if (r.type === 'storage') buildStorage(x, w);
+    else if (r.type === 'wall') occluders.push(box(w, D.booth.height + 0.4, D.booth.depth + 0.2, mat(C.wall, { roughness: 0.9 }), x + w / 2, (D.booth.height + 0.4) / 2, (Z.boothN + Z.boothS) / 2));
+    x += w;
+  }
+  // muro posterior del edificio (frente al techo cubierto)
+  box(L, 0.6, 0.25, mat(0x15181c), 0, D.booth.height + 0.3, Z.boothS - 0.1, { cast: false });
+}
+
+// ---- Covered area ----------------------------------------------------------
+function buildCovered() {
+  const cz = (Z.covN + Z.covS) / 2, H = D.covered.roofHeight;
+  flatPlane(L, D.covered.depth, mat(0x30353c), 0, 0.005, cz);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(L, 0.06, D.covered.depth), new THREE.MeshStandardMaterial({ color: 0xcfe3f2, transparent: true, opacity: 0.18, roughness: 0.2, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }));
+  roof.position.set(0, H, cz); scene.add(roof);
+  const steel = mat(0x8a929c, { metalness: 0.6, roughness: 0.4 });
+  const parts = [];
+  const n = 8;
+  for (let i = 0; i < n; i++) {
+    const x = X0 + 0.3 + (i * (L - 0.6)) / (n - 1);
+    const c = new THREE.BoxGeometry(0.22, H, 0.22); c.translate(x, H / 2, Z.covS - 0.2); parts.push(c);
+    const r = new THREE.BoxGeometry(0.12, 0.25, D.covered.depth); r.translate(x, H + 0.1, cz); parts.push(r);
+  }
+  const beam = new THREE.BoxGeometry(L, 0.3, 0.2); beam.translate(0, H + 0.05, Z.covS - 0.2); parts.push(beam);
+  const sm = new THREE.Mesh(mergeGeometries(parts), steel); sm.castShadow = true; scene.add(sm);
+  addLabel(`<div class="zone">Techo cubierto</div>`, -10, H + 0.6, Z.covS - 1);
+}
+
+// ---- Outdoor area ----------------------------------------------------------
+function buildOutdoor() {
+  const O = D.outdoor, cz = (Z.outN + Z.outS) / 2;
+  const tex = canvasTex(1024, 256, (g, w, h) => {
+    g.fillStyle = '#4b5058'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2200; i++) { g.fillStyle = `rgba(${Math.random() > 0.5 ? 255 : 0},${Math.random() > 0.5 ? 255 : 0},255,0.025)`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
+    g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2;
+    const sx = w / L, sz = h / O.depth;
+    for (let x = 0; x <= L; x += 5) { g.beginPath(); g.moveTo(x * sx, 0); g.lineTo(x * sx, h); g.stroke(); }
+    for (let z = 0; z <= O.depth; z += 5) { g.beginPath(); g.moveTo(0, z * sz); g.lineTo(w, z * sz); g.stroke(); }
+  });
+  flatPlane(L, O.depth, mat(0xffffff, { map: tex, roughness: 0.95 }), 0, 0.004, cz);
+
+  const rows = Math.ceil(VENUE_DATA.outdoor.length / O.perRow);
+  const gapX = L / O.perRow;
+  const dashGeo = new THREE.PlaneGeometry(1, 1); dashGeo.rotateX(-Math.PI / 2);
+  const dashCount = VENUE_DATA.outdoor.length * 40;
+  const dashes = new THREE.InstancedMesh(dashGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), dashCount);
+  let di = 0; const dummy = new THREE.Object3D(); const tmpC = new THREE.Color();
+  const dash = (x, z, len, horiz, color) => {
+    dummy.position.set(x, 0.03, z); dummy.rotation.set(0, horiz ? 0 : Math.PI / 2, 0); dummy.scale.set(len, 1, 0.09); dummy.updateMatrix();
+    if (di < dashCount) { dashes.setMatrixAt(di, dummy.matrix); dashes.setColorAt(di, tmpC.set(color)); di++; }
+  };
+  const fillMatBase = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.12, depthWrite: false, toneMapped: false });
+  const rowZ = [];
+  for (let r = 0; r < rows; r++) rowZ.push(Z.outN + O.depth * ((r + 0.5) / rows) - (r === 0 ? 0.3 : -0.3));
+
+  VENUE_DATA.outdoor.forEach((p, i) => {
+    const r = Math.floor(i / O.perRow), c = i % O.perRow;
+    const x = X0 + gapX * (c + 0.5), z = rowZ[r];
+    const w = O.spotWidth, d = O.spotDepth;
+    const avail = !p.sponsor;
+    const color = avail ? ACCENT_HEX : C.outdoorTaken;
+    for (const [horiz, len, ox, oz] of [[true, w, 0, -d / 2], [true, w, 0, d / 2], [false, d, -w / 2, 0], [false, d, w / 2, 0]]) {
+      const n = Math.floor(len / 0.6);
+      for (let k = 0; k < n; k++) { const off = -len / 2 + (k + 0.5) * (len / n); dash(horiz ? x + off : x + ox, horiz ? z + oz : z + off, (len / n) * 0.6, horiz, color); }
+    }
+    const fillMat = fillMatBase.clone(); fillMat.userData.alwaysTransparent = true; if (!avail) fillMat.color.set(C.outdoorTaken);
+    const fill = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), fillMat);
+    fill.position.set(x, 0.03, z); scene.add(fill);
+    const extra = [];
+    const fadeMats = [fillMat];
+    if (!avail) {
+      const canopy = mat(C.outdoorTaken, { roughness: 0.6, side: THREE.DoubleSide });
+      const legM = mat(0xdddddd, { metalness: 0.5, roughness: 0.4 });
+      const legs = [];
+      for (const [lx, lz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const lg = new THREE.CylinderGeometry(0.05, 0.05, 2.3, 6); lg.translate(x + lx * (w / 2 - 0.1), 1.15, z + lz * (d / 2 - 0.1)); legs.push(lg); }
+      const lm = new THREE.Mesh(mergeGeometries(legs), legM); lm.castShadow = true; scene.add(lm);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(w * 0.72, 1.1, 4, 1, true), canopy);
+      roof.rotation.y = Math.PI / 4; roof.position.set(x, 2.3 + 0.55, z); roof.castShadow = true; scene.add(roof);
+      const val = new THREE.Mesh(new THREE.BoxGeometry(w, 0.28, d), canopy);
+      val.position.set(x, 2.25, z); val.castShadow = true; scene.add(val);
+      extra.push(lm, roof, val); fadeMats.push(canopy, legM);
+    }
+    const label = addLabel(
+      `<div class="tag small" style="--c:${color}"><span class="n">${p.id}</span><span class="t">${avail ? 'Libre' : p.sponsor}</span></div>`,
+      x, avail ? 0.9 : 3.9, z);
+    const defaultNote = r === 0 ? 'Primera fila de la playa exterior, junto al techo cubierto y el ingreso del público.' : 'Segunda fila de la playa exterior, al aire libre y con visibilidad desde la llegada al estadio.';
+    const item = {
+      kind: 'outdoor', key: p.id, code: p.id, title: `Posición ${p.id}`, kicker: 'Zona exterior · opcional',
+      sponsor: p.sponsor, avail, w, d, area: w * d, access: VENUE_DATA.access.outdoor, note: p.note || defaultNote,
+      body: fill, bodyMat: fillMat, fadeMats, extra, label, color, center: new THREE.Vector3(x, 1, z),
+      exportText: avail ? null : `${p.id} · ${p.sponsor}`, subject: true,
+    };
+    fill.userData.item = item; pickables.push(fill); items.push(item);
+    if (!avail) loadLogo(p.sponsor, p.logo).then((res) => { if (res) { item.logo = res.url; label.element.querySelector('.t').innerHTML = `<img src="${res.url}" alt="${p.sponsor}">`; } });
+  });
+  dashes.count = di; dashes.instanceMatrix.needsUpdate = true; if (dashes.instanceColor) dashes.instanceColor.needsUpdate = true;
+  scene.add(dashes);
+  addLabel(`<div class="zone">Playa exterior · Zona opcional de sponsors<small>sujeto a disponibilidad</small></div>`, 0, 0.3, (rowZ[0] + rowZ[1]) / 2 + 0.2);
+}
+
+// ---- Rigs (ambientación de cancha) ------------------------------------------
+function buildRigs() {
+  const parts = [];
+  for (const x of [-14, -7, 7, 14]) {
+    const z = -15;
+    for (const [dx, dz] of [[-1.2, -0.6], [1.2, -0.6], [-1.2, 0.6], [1.2, 0.6]]) { const p = new THREE.BoxGeometry(0.1, 2.7, 0.1); p.translate(x + dx, FL + 1.35, z + dz); parts.push(p); }
+    for (const dz of [-0.6, 0.6]) { const b = new THREE.CylinderGeometry(0.03, 0.03, 2.5, 6); b.rotateZ(Math.PI / 2); b.translate(x, FL + 2.6, z + dz); parts.push(b); }
+  }
+  const m = new THREE.Mesh(mergeGeometries(parts), mat(0x15171a, { metalness: 0.6, roughness: 0.4 }));
+  m.castShadow = true; scene.add(m);
+}
+
+// ---- People (low-poly) -------------------------------------------------------
+function buildPeople() {
+  const spots = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const nStand = isSmall ? 380 : 700;
+  for (let i = 0; i < nStand; i++) {
+    const r = Math.floor(Math.random() * D.stand.rows);
+    spots.push([rnd(X0 + 1, -X0 - 1), FL + (r + 1) * D.stand.rowRise + 0.3, Z.standS - D.stand.rowDepth * (r + 0.5) + 0.05, 0.62]);
+  }
+  for (let i = 0; i < 22; i++) spots.push([rnd(X0 + 5, -X0 - 5), 0, rnd(Z.corrN + 0.5, Z.corrS - 0.4), 1]);
+  for (let i = 0; i < 12; i++) spots.push([rnd(-18, 18), FL, rnd(-18, -2), 1]);
+  for (let i = 0; i < 16; i++) spots.push([rnd(X0 + 2, -X0 - 2), 0, rnd(Z.covN + 1, Z.outS - 1), 1]);
+  const bodyG = new THREE.CylinderGeometry(0.17, 0.22, 1.15, 6); bodyG.translate(0, 0.575, 0);
+  const headG = new THREE.IcosahedronGeometry(0.14, 0); headG.translate(0, 1.32, 0);
+  const geo = mergeGeometries([bodyG.toNonIndexed(), headG]);
+  const mesh = new THREE.InstancedMesh(geo, mat(0xffffff, { roughness: 0.9 }), spots.length);
+  const dummy = new THREE.Object3D(), col = new THREE.Color();
+  const palette = [0x1d1f23, 0x2b3a55, 0xdedede, 0x6b2a2a, 0x3c5a3a, 0x8a8f96, 0x24262b, 0x9b7b4f, 0x3b3f78];
+  spots.forEach(([x, y, z, s], i) => {
+    dummy.position.set(x, y, z); dummy.scale.set(1, s, 1); dummy.rotation.y = Math.random() * 6; dummy.updateMatrix();
+    mesh.setMatrixAt(i, dummy.matrix);
+    mesh.setColorAt(i, col.set(Math.random() < 0.12 ? ACCENT_HEX : palette[i % palette.length]));
+  });
+  scene.add(mesh);
+}
+
+// ---- Camera views ------------------------------------------------------------
+const VIEWS = [
+  { key: 'general',  name: 'Vista general',      pos: [40, 44, 62],     target: [0, -1, -4],  portrait: { dir: [10, 70, 48], target: [0, -1, -1], fitW: 62 } },
+  { key: 'planta',   name: 'Vista planta 2D',    plan: true },
+  { key: 'pasillo',  name: 'Pasillo de stands',  pos: [X0 + 1.2, 1.7, 1.2], target: [6, 1.4, 1.9] },
+  { key: 'exterior', name: 'Zona exterior',      pos: [-10, 22, 50],    target: [-1, 0, 16],  portrait: { dir: [0, 40, 34], target: [0, 0, 17], fitW: 50 } },
+  { key: 'tribuna',  name: 'Desde la tribuna',   pos: [4, 7.5, -33],    target: [0, -0.5, 6] },
+];
+function viewPose(v) {
+  const aspect = camera.aspect, tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  if (v.plan) {
+    const spanZ = Z.outS - Z.standN + 14, spanX = L + 8;
+    const dist = Math.max(spanZ / 2 / tanV, spanX / 2 / (tanV * aspect)) + 8;
+    const cz = (Z.outS + Z.standN) / 2;
+    return { pos: new THREE.Vector3(0, dist, cz + 0.01), target: new THREE.Vector3(0, 0, cz) };
+  }
+  if (v.portrait && aspect < 1) {
+    const target = new THREE.Vector3(...v.portrait.target);
+    const dist = (v.portrait.fitW / 2) / (tanV * aspect);
+    const pos = new THREE.Vector3(...v.portrait.dir).normalize().multiplyScalar(dist).add(target);
+    return { pos, target };
+  }
+  return { pos: new THREE.Vector3(...v.pos), target: new THREE.Vector3(...v.target) };
+}
+let tween = null;
+function goTo(key, instant = false) {
+  const v = VIEWS.find((x) => x.key === key) || VIEWS[0];
+  const { pos, target } = viewPose(v);
+  document.querySelectorAll('#views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v.key)));
+  currentView = v.key;
+  if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) { camera.position.copy(pos); controls.target.copy(target); controls.update(); return; }
+  tween = { t0: performance.now(), dur: 1200, p0: camera.position.clone(), t0v: controls.target.clone(), p1: pos, t1: target };
+}
+let currentView = 'general';
+const viewsNav = document.getElementById('views');
+for (const v of VIEWS) {
+  const b = document.createElement('button');
+  b.textContent = v.name; b.dataset.view = v.key; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => goTo(v.key));
+  viewsNav.append(b);
+}
+controls.addEventListener('start', () => { tween = null; document.getElementById('hint').classList.add('gone'); });
+
+// ---- Picking / selection -------------------------------------------------------
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let hovered = null, selected = null, filterAvail = false;
+function pick(cx, cy) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hits = raycaster.intersectObjects(pickables.filter((m) => !(filterAvail && !m.userData.item.avail)), false);
+  return hits.length ? hits[0].object.userData.item : null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (!down) return;
+  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+  if (moved < 8 && performance.now() - down.t < 600) select(pick(e.clientX, e.clientY));
+  down = null;
+});
+if (!isCoarse) {
+  renderer.domElement.addEventListener('pointermove', (e) => {
+    if (e.buttons) return;
+    const it = pick(e.clientX, e.clientY);
+    if (it !== hovered) { hovered = it; renderer.domElement.style.cursor = it ? 'pointer' : ''; }
+  });
+}
+
+const panel = document.getElementById('panel');
+function select(it) {
+  if (selected) selected.label.element.querySelector('.tag, .entry')?.classList.remove('sel');
+  selected = it;
+  if (!it) { panel.classList.remove('open'); panel.setAttribute('aria-hidden', 'true'); return; }
+  it.label.element.querySelector('.tag, .entry')?.classList.add('sel');
+  document.getElementById('p-kicker').textContent = it.kicker;
+  document.getElementById('p-title').textContent = it.title;
+  const st = document.getElementById('p-status');
+  st.className = 'status ' + (it.na ? 'na' : it.avail ? 'avail' : 'taken');
+  st.textContent = it.na ? 'No disponible' : it.avail ? 'Disponible' : it.sponsor;
+  if (!it.na && !it.avail) st.style.color = it.color; else st.style.color = '';
+  const lg = document.getElementById('p-logo');
+  if (it.logo) { lg.style.display = 'flex'; lg.querySelector('img').src = it.logo; lg.querySelector('img').alt = it.sponsor; } else lg.style.display = 'none';
+  const rows = [
+    ['Medidas', `${fmt(it.w)} × ${fmt(it.d)} m${it.kind === 'outdoor' ? ' (referencia)' : ''}`],
+    ['Superficie', `${fmtA(it.area)} m²`],
+    ['Acceso', it.access],
+    ['Visibilidad', it.note],
+  ];
+  if (it.subject) rows.push(['Condición', 'Zona opcional, sujeta a disponibilidad']);
+  if (!it.na && !it.avail) rows.unshift(['Sponsor', it.sponsor]);
+  document.getElementById('p-dl').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  const cta = document.getElementById('p-cta');
+  if (it.avail) {
+    const ref = it.kind === 'outdoor' ? `${it.code} (zona exterior)` : it.code;
+    const msg = VENUE_DATA.whatsappMessage.replace('{puesto}', ref);
+    cta.href = `https://wa.me/${VENUE_DATA.whatsapp}?text=${encodeURIComponent(msg)}`;
+    cta.style.display = 'flex';
+  } else cta.style.display = 'none';
+  panel.classList.add('open'); panel.setAttribute('aria-hidden', 'false');
+  if (isSmall) document.getElementById('info').classList.remove('show');
+}
+panel.querySelector('.close').addEventListener('click', () => select(null));
+addEventListener('keydown', (e) => { if (e.key === 'Escape') select(null); });
+
+// ---- Filter ------------------------------------------------------------------
+function applyFilter() {
+  for (const it of items) {
+    const dim = filterAvail && !it.avail;
+    for (const m of it.fadeMats) {
+      const keep = m.userData.alwaysTransparent;
+      m.transparent = dim || !!keep;
+      if (!(it.kind === 'outdoor' && m === it.bodyMat)) m.opacity = dim ? 0.1 : 1;
+      m.needsUpdate = true;
+    }
+    it.label.visible = !dim;
+    if (it.kind !== 'outdoor') it.body.castShadow = !dim;
+    for (const e of it.extra) e.castShadow = !dim;
+    if (dim && selected === it) select(null);
+  }
+}
+document.querySelectorAll('#filter button').forEach((b) => b.addEventListener('click', () => {
+  filterAvail = b.dataset.filter === 'avail';
+  document.querySelectorAll('#filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  applyFilter();
+}));
+
+// ---- Facts + legend ------------------------------------------------------------
+function buildInfo() {
+  const booths = items.filter((i) => i.kind === 'booth');
+  const outs = items.filter((i) => i.kind === 'outdoor');
+  const availBooths = booths.filter((i) => i.avail), availOut = outs.filter((i) => i.avail);
+  const availM2 = [...availBooths, ...availOut].reduce((s, i) => s + i.area, 0);
+  document.getElementById('facts').innerHTML = `
+    <div class="fact"><b>~${D.stand.capacity.toLocaleString('es-AR')}</b><span>espectadores en tribuna</span></div>
+    <div class="fact"><b>${D.floor.width} × ${D.floor.depth} m</b><span>cancha de competencia</span></div>
+    <div class="fact"><b>${booths.length} + ${outs.length}</b><span>puestos interiores + exteriores</span></div>
+    <div class="fact hl"><b>${fmtA(availM2)} m²</b><span>disponibles (${availBooths.length} int. · ${availOut.length} ext.)</span></div>`;
+  const lg = [
+    ['', 'Disponible', 'avail'],
+    [C.occupiedA, 'Ocupado · puestos 1–6 (puerta de vidrio)'],
+    [C.occupiedB, 'Ocupado · puestos 7–10 (solo pasillo)'],
+    ['', 'Posición exterior opcional', 'dash'],
+    [C.storage, 'Depósito / vestuario (no disponible)'],
+    [C.wall, 'Muro estructural'],
+    [C.restroom, 'Baños'],
+    [C.railing, 'Baranda de seguridad'],
+  ];
+  document.getElementById('legend').innerHTML = lg.map(([c, t, cls = '']) => `<li><span class="sw ${cls}" style="${c ? `background:${c}` : ''}"></span>${t}</li>`).join('');
+}
+const infoToggle = document.getElementById('info-toggle');
+infoToggle.addEventListener('click', () => {
+  const on = document.getElementById('info').classList.toggle('show');
+  infoToggle.setAttribute('aria-expanded', String(on));
+  if (on) select(null);
+});
+
+// ---- PNG export ------------------------------------------------------------------
+function exportPNG() {
+  renderer.render(scene, camera);
+  const src = renderer.domElement;
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d');
+  g.drawImage(src, 0, 0);
+  const k = src.width / src.clientWidth;
+  const v = new THREE.Vector3();
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const o of labels) {
+    if (!o.visible || o.userData.hidden) continue;
+    const it = items.find((i) => i.label === o);
+    const text = it ? it.exportText : o.userData.exportText;
+    if (!text) continue;
+    o.getWorldPosition(v).project(camera);
+    if (v.z > 1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1) continue;
+    const x = (v.x + 1) / 2 * c.width, y = (1 - v.y) / 2 * c.height - 12 * k;
+    g.font = `800 ${14 * k}px "Barlow Condensed"`;
+    const tw = g.measureText(text).width + 18 * k, th = 24 * k;
+    g.fillStyle = it?.avail ? ACCENT_HEX : 'rgba(12,14,17,0.9)';
+    g.beginPath(); g.roundRect(x - tw / 2, y - th / 2, tw, th, th / 2); g.fill();
+    g.fillStyle = it?.avail ? '#0b1205' : '#fff';
+    g.fillText(text, x, y + k);
+  }
+  const bh = 54 * k;
+  g.fillStyle = 'rgba(13,15,18,0.88)'; g.fillRect(0, 0, c.width, bh);
+  g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = `italic 800 ${26 * k}px "Barlow Condensed"`;
+  g.fillText('ULTRA GAMES', 16 * k, bh / 2);
+  const tw = g.measureText('ULTRA GAMES ').width;
+  g.fillStyle = ACCENT_HEX; g.fillText('BA', 16 * k + tw, bh / 2);
+  g.fillStyle = '#9aa3ad'; g.font = `500 ${13 * k}px Barlow`; g.textAlign = 'right';
+  g.fillText('Mapa de sponsors – Microestadio UTN Gral. Pacheco', c.width - 16 * k, bh / 2);
+  c.toBlob((blob) => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `ultra-games-ba-mapa-${currentView}.png`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }, 'image/png');
+}
+document.getElementById('download').addEventListener('click', exportPNG);
+
+// ---- Resize ------------------------------------------------------------------------
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h); labelRenderer.setSize(w, h);
+  camera.aspect = w / h;
+  const shift = w > 760 ? Math.round(document.getElementById('info').offsetWidth / 2 + 7) : 0;
+  if (shift) camera.setViewOffset(w, h, -shift, 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+// ---- Loop --------------------------------------------------------------------------
+const clock = new THREE.Clock();
+const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const BOUNDS = { minX: -45, maxX: 45, minZ: -48, maxZ: 40 };
+const compass = document.querySelector('#compass .needle');
+let frameNo = 0;
+const occRay = new THREE.Raycaster(), lp = new THREE.Vector3(), ldir = new THREE.Vector3();
+function updateLabelOcclusion() {
+  const cp = camera.position, low = cp.y < 4;
+  for (const o of labels) {
+    o.getWorldPosition(lp);
+    const dist = cp.distanceTo(lp);
+    let hide = low && dist > 26;
+    if (!hide) {
+      ldir.subVectors(lp, cp).normalize();
+      occRay.set(cp, ldir); occRay.far = dist - 0.8;
+      hide = occRay.intersectObjects(occluders, false).some((hit) => hit.object !== o.userData.own);
+    }
+    o.userData.hidden = hide;
+    o.element.style.opacity = hide ? '0' : '';
+  }
+}
+function loop() {
+  const t = clock.getElapsedTime();
+  if (tween) {
+    const k = Math.min(1, (performance.now() - tween.t0) / tween.dur), e = ease(k);
+    camera.position.lerpVectors(tween.p0, tween.p1, e);
+    controls.target.lerpVectors(tween.t0v, tween.t1, e);
+    if (k >= 1) tween = null;
+  }
+  controls.update();
+  controls.target.x = THREE.MathUtils.clamp(controls.target.x, BOUNDS.minX, BOUNDS.maxX);
+  controls.target.z = THREE.MathUtils.clamp(controls.target.z, BOUNDS.minZ, BOUNDS.maxZ);
+  controls.target.y = THREE.MathUtils.clamp(controls.target.y, FL, 12);
+  if (camera.position.y < 0.6) camera.position.y = 0.6;
+
+  for (const it of items) {
+    if (it.kind === 'outdoor') {
+      const base = it.avail ? 0.1 + 0.06 * Math.sin(t * 3) : 0.22;
+      if (!(filterAvail && !it.avail)) it.bodyMat.opacity = base + (it === hovered ? 0.25 : 0) + (it === selected ? 0.35 : 0);
+      continue;
+    }
+    let e = it.avail ? 0.28 + 0.22 * Math.sin(t * 3) : 0;
+    if (it === hovered) e += it.avail ? 0.25 : 0.14;
+    if (it === selected) e += it.avail ? 0.35 : 0.22;
+    it.bodyMat.emissiveIntensity = e;
+    if (it.glow) it.glow.material.opacity = 0.45 + 0.35 * Math.sin(t * 3);
+    if (it.edges) it.edges.visible = it === hovered || it === selected;
+  }
+  for (const f of animated) f(t);
+  if ((frameNo++ % 8) === 0) updateLabelOcclusion();
+
+  const dist = camera.position.distanceTo(controls.target);
+  labelRenderer.domElement.style.setProperty('--ls', THREE.MathUtils.clamp(46 / dist, isSmall ? 0.55 : 0.62, 1.08).toFixed(3));
+  labelRenderer.domElement.classList.toggle('far', dist > (isSmall ? 60 : 95));
+  compass.style.transform = `rotate(${controls.getAzimuthalAngle()}rad)`;
+
+  renderer.render(scene, camera);
+  labelRenderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+
+// ---- Boot --------------------------------------------------------------------------
+async function boot() {
+  await Promise.race([
+    Promise.all(['800 64px "Barlow Condensed"', 'italic 800 64px "Barlow Condensed"', '700 30px "Barlow Condensed"'].map((f) => document.fonts.load(f))),
+    new Promise((r) => setTimeout(r, 2500)),
+  ]);
+  const floor = flatPlane(D.floor.width, D.floor.depth, mat(0xffffff, { map: floorTexture(), roughness: 0.75 }), 0, FL + 0.01, (Z.floorN + Z.floorS) / 2);
+  buildStands(); buildRestrooms(); buildRailing(); buildCorridor(); buildRow(); buildCovered(); buildOutdoor(); buildRigs();
+  if (VENUE_DATA.showPeople) buildPeople();
+  buildInfo();
+  resize();
+  const q = new URLSearchParams(location.search).get('vista');
+  goTo(q || 'general', true);
+  const pq = new URLSearchParams(location.search).get('puesto');
+  if (pq) select(items.find((i) => i.code && i.code.toLowerCase() === pq.toLowerCase()) || null);
+  loop();
+  document.getElementById('loading').classList.add('done');
+  setTimeout(() => document.getElementById('hint').classList.add('gone'), 6000);
+}
+boot();
+</script>
+</body>
+</html>
